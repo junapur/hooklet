@@ -7,16 +7,19 @@ permissions:
 
 jobs:
   quality:
-    name: "Quality"
+    name: "Quality (${{ matrix.nox-session }})"
     runs-on: "ubuntu-latest"
     timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         nox-session: ["lint", "type_check"]
 
     steps:
       - name: "Checkout code"
         uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: "Install uv"
         uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
@@ -29,5 +32,69 @@ jobs:
       - name: "Install Nox"
         run: "uv sync --locked --only-group nox"
 
+      - name: "Run Nox"
+        run: 'uv run --no-sync nox -s "$NOX_SESSION"'
+        env:
+          NOX_SESSION: "${{ matrix.nox-session }}"
+
+  sessions:
+    name: "List Test Sessions"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 5
+    outputs:
+      pythons: "${{ steps.list.outputs.pythons }}"
+
+    steps:
+      - name: "Checkout code"
+        uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install uv"
+        uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
+
+      - name: "Set up Python"
+        uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7.1.0
+        with:
+          python-version-file: ".python-version"
+
+      - name: "Install Nox"
+        run: "uv sync --locked --only-group nox"
+
+      - name: "List test sessions"
+        id: "list"
+        run: |
+          pythons=$(uv run --no-sync nox --json -l -s test | jq -c '[.[].session | select(startswith("test-")) | ltrimstr("test-")]')
+          echo "pythons=$pythons" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: "Test (${{ matrix.python-version }})"
+    needs: "sessions"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: "${{ fromJSON(needs.sessions.outputs.pythons) }}"
+
+    steps:
+      - name: "Checkout code"
+        uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install uv"
+        uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
+
+      - name: "Set up Python ${{ matrix.python-version }}"
+        uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7.1.0
+        with:
+          python-version: "${{ matrix.python-version }}"
+
+      - name: "Install Nox"
+        run: "uv sync --locked --only-group nox"
+
       - name: "Test with Nox"
-        run: "uv run --no-sync nox -s ${{ matrix.nox-session }}"
+        run: 'uv run --no-sync nox -s "test-$PYTHON_VERSION"'
+        env:
+          PYTHON_VERSION: "${{ matrix.python-version }}"
