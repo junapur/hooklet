@@ -23,7 +23,7 @@ def lint(session: nox.Session) -> None:
     session.run("ruff", "format", "--check")
 
 
-@nox_uv.session(uv_groups=["type_check", "nox"])
+@nox_uv.session(uv_groups=["type_check", "nox", "test"])
 def type_check(session: nox.Session) -> None:
     session.run("ty", "check")
 
