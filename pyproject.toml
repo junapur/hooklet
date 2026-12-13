@@ -1,0 +1,155 @@
+[project]
+name = "hooklet"
+version = "0.1.0"
+description = "A little Python library for using Discord webhooks."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "June C", email = "junapur@proton.me" }]
+dependencies = []
+classifiers = [
+    "Typing :: Typed",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
+]
+
+
+[project.urls]
+Homepage = "https://github.com/junapur/hooklet"
+Repository = "https://github.com/junapur/hooklet.git"
+Issues = "https://github.com/junapur/hooklet/issues"
+Changelog = "https://github.com/junapur/hooklet/blob/master/CHANGELOG.md"
+
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+
+[dependency-groups]
+nox = ["nox>=2026.10.20", "nox-uv>=0.8.2"]
+lint = ["ruff>=0.17.7"]
+type-check = ["ty>=1.4.0"]
+test = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "pytest-randomly>=5.1.0"]
+
+
+[tool.uv]
+default-groups = "all"
+exclude-newer = "7 days"
+exclude-newer-package = { ruff = false, ty = false }
+
+
+[tool.ty.rules]
+# https://docs.astral.sh/ty/coming-from-mypy-or-pyright/#recommended-configuration
+# the above page inspired the use of the following:
+blanket-ignore-comment = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+unsupported-dynamic-base = "warn"
+
+
+[tool.ruff.lint]
+select = [
+    "ASYNC", # flake8-async
+    "S",     # flake8-bandit
+    "BLE",   # flake8-blind-except
+    "FBT",   # flake8-boolean-trap
+    "B",     # flake8-bugbear
+    "A",     # flake8-builtins
+    "C4",    # flake8-comprehensions
+    "DTZ",   # flake8-datetimez
+    "D",     # pydocstyle
+    "DOC",   # pydoclint
+    "T10",   # flake8-debugger
+    "EM",    # flake8-errmsg
+    "ISC",   # flake8-implicit-str-concat
+    "LOG",   # flake8-logging
+    "G",     # flake8-logging-format
+    "PIE",   # flake8-pie
+    "T20",   # flake8-print
+    "PT",    # flake8-pytest-style
+    "RSE",   # flake8-raise
+    "RET",   # flake8-return
+    "SLF",   # flake8-self
+    "SIM",   # flake8-simplify
+    "TID",   # flake8-tidy-imports
+    "TC",    # flake8-type-checking
+    "ANN",   # flake8-annotations
+    "ARG",   # flake8-unused-arguments
+    "PTH",   # flake8-use-pathlib
+    "I",     # isort
+    "N",     # pep8-naming
+    "PERF",  # perflint
+    "E",     # pycodestyle (errors)
+    "F",     # pyflakes
+    "PGH",   # pygrep-hooks
+    "PLC",   # pylint (conventions)
+    "PLE",   # pylint (errors)
+    "PLR",   # pylint (refactor)
+    "PLW",   # pylint (warnings)
+    "UP",    # pyupgrade
+    "RUF",   # ruff-specific rules
+    "TRY",   # tryceratops
+]
+ignore = [
+    # redundant with or overlapping ruff's formatter:
+    "E111",
+    "E114",
+    "E117",
+    "E501",
+    "D206",
+    "D300",
+
+    # personal preference:
+    "D105",   # docstrings on magic methods
+    "D107",   # docstrings on `__init__`
+    "TRY003", # long exception messages
+    "PLR09",  # too-many-* rarely matters
+]
+
+
+[tool.ruff.lint.per-file-ignores]
+# stuff that isn't applicable to testing/tooling:
+"tests/**" = ["D", "S101"]
+"noxfile.py" = ["D"]
+
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+
+[tool.pytest.ini_options]
+strict = true
+testpaths = ["tests"]
+filterwarnings = ["error"]
+log_level = "DEBUG"
+
+
+[tool.coverage.run]
+branch = true
+source = ["hooklet"]
+
+
+[tool.coverage.report]
+fail_under = 90
+precision = 1
+
+sort = "Cover"
+skip_empty = true
+skip_covered = true
+show_missing = true
+
+exclude_also = [
+    "case _ as unreachable",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+]
